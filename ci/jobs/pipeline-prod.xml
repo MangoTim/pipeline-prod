@@ -1,0 +1,109 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<!--
+  The PROD job of the INDEPENDENT lab (192.168.147.110).
+
+  It is the PROMOTION: a human starts it, after the UAT test has passed.
+
+      SCM         Git | https://github.com/MangoTim/pipeline-prod.git
+      Branch      */main
+      Credentials NONE - the repository is public on GitHub
+      Script Path Jenkinsfile
+
+  This job NEVER builds and NEVER pushes. Its tag and its digest come from
+  the promotion record that the pipeline-uat job wrote, and it deploys
+  exactly those bytes.
+
+  There is NO trigger here, and that is the point. A push can never deploy
+  to production; a human starts this job.
+
+  The BRANCH parameter names the branch to promote from. Empty means "the
+  branch this job's own SCM is configured with". It is how a version
+  branch - v1.2 - is promoted without touching the job's configuration. The
+  branch name is the version, and the same name is used in all three
+  repositories.
+
+  The PROMOTION_ID parameter names the record: 'latest' (the default) or
+  'uat-<build number>' to promote a specific earlier run. MAX_AGE_HOURS is
+  how old a record may be.
+
+  Why the parameters are declared HERE and not in a `parameters` block of
+  the Jenkinsfile: a Declarative `parameters` block is re-applied on EVERY
+  run, so it would reset this job's defaults behind your back - and
+  /buildWithParameters has to work from the very first run.
+
+  KEEP THIS FILE PURE ASCII. POSTing a config.xml goes through a reader
+  that takes its encoding from the REQUEST, not from the declaration in
+  this file: the servlet default is ISO-8859-1, and a UTF-8 em dash in a
+  comment arrives as U+0080 and the parser rejects it.
+-->
+<flow-definition>
+  <actions>
+    <org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobAction/>
+    <org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction>
+      <jobProperties>
+        <string>org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty</string>
+        <string>jenkins.model.BuildDiscarderProperty</string>
+      </jobProperties>
+      <triggers/>
+      <parameters/>
+      <options/>
+    </org.jenkinsci.plugins.pipeline.modeldefinition.actions.DeclarativeJobPropertyTrackerAction>
+  </actions>
+  <description>HKU ENGG Intranet, PROD job of the independent lab: load the promotion record the UAT job wrote, verify it three ways, wait for a human approval, then deploy PROD (.112:8093 / engg_intranet). No trigger - a human starts it. It never builds and never pushes.</description>
+  <keepDependencies>false</keepDependencies>
+  <properties>
+    <jenkins.model.BuildDiscarderProperty>
+      <strategy class="hudson.tasks.LogRotator">
+        <daysToKeep>-1</daysToKeep>
+        <numToKeep>10</numToKeep>
+        <artifactDaysToKeep>-1</artifactDaysToKeep>
+        <artifactNumToKeep>-1</artifactNumToKeep>
+        <removeLastBuild>false</removeLastBuild>
+      </strategy>
+    </jenkins.model.BuildDiscarderProperty>
+    <org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty>
+      <abortPrevious>false</abortPrevious>
+    </org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty>
+    <hudson.model.ParametersDefinitionProperty>
+      <parameterDefinitions>
+        <hudson.model.StringParameterDefinition>
+          <name>PROMOTION_ID</name>
+          <description>Which UAT run to promote - "latest", or "uat-&lt;build number&gt;".</description>
+          <defaultValue>latest</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>MAX_AGE_HOURS</name>
+          <description>How old a promotion record may be, in hours.</description>
+          <defaultValue>72</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>BRANCH</name>
+          <description>The branch to promote from. Empty means the branch this job's own SCM is configured with (main). This is how a version branch - v1.2 - is promoted without touching the job's configuration.</description>
+          <defaultValue></defaultValue>
+        </hudson.model.StringParameterDefinition>
+      </parameterDefinitions>
+    </hudson.model.ParametersDefinitionProperty>
+  </properties>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition">
+    <scm class="hudson.plugins.git.GitSCM">
+      <configVersion>2</configVersion>
+      <userRemoteConfigs>
+        <hudson.plugins.git.UserRemoteConfig>
+          <url>https://github.com/MangoTim/pipeline-prod.git</url>
+        </hudson.plugins.git.UserRemoteConfig>
+      </userRemoteConfigs>
+      <branches>
+        <hudson.plugins.git.BranchSpec>
+          <name>*/main</name>
+        </hudson.plugins.git.BranchSpec>
+      </branches>
+      <doGenerateSubmoduleConfigurations>false</doGenerateSubmoduleConfigurations>
+      <submoduleCfg class="empty-list"/>
+      <extensions/>
+    </scm>
+    <scriptPath>Jenkinsfile</scriptPath>
+    <lightweight>true</lightweight>
+  </definition>
+  <triggers/>
+  <disabled>false</disabled>
+</flow-definition>
