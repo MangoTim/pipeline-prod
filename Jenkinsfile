@@ -108,9 +108,9 @@
 //   starts this job.
 //
 //   The PROD site needs the same treatment as UAT and DEV: its own
-//   environment file at /home/rhai/hku-intranet/env.list (mode 0600, owned
-//   by rhai) carrying DB_NAME=engg_intranet and DB_USER=engg_prod, the
-//   pipeline's SSH key in /home/rhai/.ssh/authorized_keys, python3.9, its
+//   environment file at /home/prod/hku-intranet/env.list (mode 0600, owned
+//   by prod) carrying DB_NAME=engg_intranet and DB_USER=engg_prod, the
+//   pipeline's SSH key in /home/prod/.ssh/authorized_keys, python3.9, its
 //   OWN PostgreSQL container, and the port 8093 open. All of that is done
 //   by sites/prod/install.sh - see sites/prod/README.md.
 //

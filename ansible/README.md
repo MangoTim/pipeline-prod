@@ -31,7 +31,7 @@ Three hosts, **three databases**.
 |---|---|---|
 | `192.168.147.110` | **DEV + CI** — Jenkins (`:8081`), the image registry (`:8082`), Trivy, **and** the DEV container with its own DEV database. A build can only ever reach the DEV database | `dev` |
 | `192.168.147.111` | **UAT** — the UAT container and the UAT database. The image is pulled from the registry on `.110` over the network | `uat` |
-| `192.168.147.112` | **PROD** — the PROD container and the PROD database. No CI on the box | `rhai` |
+| `192.168.147.112` | **PROD** — the PROD container and the PROD database. No CI on the box | `prod` |
 
 CI sits with DEV rather than with UAT or PROD on purpose. The pipeline builds
 and pushes images, which is untrusted work — it runs the app's install scripts
@@ -98,7 +98,7 @@ sudo bash install.sh
 
 It does the whole list in one go:
 
-1. **The site's own deploy user** — `dev` / `uat` / `rhai`, a plain user, not
+1. **The site's own deploy user** — `dev` / `uat` / `prod`, a plain user, not
    in `wheel`, plus `loginctl enable-linger` so the systemd *user* manager
    survives a reboot.
 2. **The directories** — `/home/<user>/hku-intranet` (mode 0755), the backups
@@ -193,7 +193,7 @@ its own database and its own role.
 | | DEV | UAT | PROD |
 |---|---|---|---|
 | host | `192.168.147.110` | `192.168.147.111` | `192.168.147.112` |
-| user | `dev` | `uat` | `rhai` |
+| user | `dev` | `uat` | `prod` |
 | container | `hku-intranet-dev` | `hku-intranet-uat` | `hku-intranet` |
 | unit | `hku-intranet-dev.service` | `hku-intranet-uat.service` | `hku-intranet.service` |
 | port | 8096 | 8097 | 8093 |
@@ -242,7 +242,7 @@ curl -s http://192.168.147.112:8093/health/ready         # PROD -> {"status":"ok
 
 ssh dev@192.168.147.110 'systemctl --user status hku-intranet-dev.service; podman images'
 ssh uat@192.168.147.111 'systemctl --user status hku-intranet-uat.service; podman images'
-ssh rhai@192.168.147.112 'systemctl --user status hku-intranet.service; podman images'
+ssh prod@192.168.147.112 'systemctl --user status hku-intranet.service; podman images'
 ```
 
 The database name in `/health/ready` is the quickest proof that DEV, UAT and
